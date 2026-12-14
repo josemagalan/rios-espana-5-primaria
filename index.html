@@ -70,6 +70,7 @@ main{max-width:1240px;margin:0 auto;padding:14px 16px 32px;display:grid;grid-tem
 .ph1 .rv.trib{display:none}.ph1 .rv.ext,.ph2 .rv.ext{display:none}
 .rv.ext .line{stroke:var(--ext);stroke-width:1.5}.rv.ext.sel .line,.rv.ext.bad .line{stroke-width:2.4}
 .ph2 .rv.main .line{stroke:var(--river2);stroke-width:2.6}
+.ph3:not(.explore) .rv.trib .line{stroke:var(--river);stroke-width:3}
 .explore:not(.ph2) .rv.c .line{stroke:var(--cant)}.explore:not(.ph2) .rv.a .line{stroke:var(--atl)}.explore:not(.ph2) .rv.m .line{stroke:var(--med)}
 .rv.hov .glow{stroke:color-mix(in srgb,var(--hl) 55%,transparent)}
 .rv.sel .glow{stroke:var(--hl);animation:pulse 1.2s ease-in-out infinite alternate}
@@ -407,15 +408,15 @@ function next() {
     if (Q.type === 'name') Q.opts = shuffle([id, ...pick(r.v ? MAIN : TRIB, 3, [id])]).map(i => [i, R[i].n]);
     if (Q.type === 'sea') Q.opts = ['c', 'a', 'm'].map(v => [v, V[v].sea]);
     if (Q.type === 'parent') Q.opts = shuffle([r.p, ...pick(PARENTS, 3, [r.p])]).map(i => [i, R[i].n]);
-    mark(id, 'sel'); if (Q.type !== 'name') { Q.shown = [[id, r.p ? 't' : '']]; labels(); }
+    mark(id, 'sel'); if (Q.type !== 'name') { Q.shown = [[id, r.p && phase === 2 ? 't' : '']]; labels(); }
   }
   renderQ();
 }
 function head() { return `<div class="row"><span class="muted" style="margin:0">Pregunta ${Q.i + 1} de ${Q.list.length}</span><span class="stars">★ ${Q.stars}</span></div><div class="bar"><i style="width:${Q.i / Q.list.length * 100}%"></i></div>`; }
 function renderQ(msg = '', cls = '', showNext = false) {
   const id = Q.list[Q.i], r = R[id]; let s = head();
-  if (Q.type === 'donde') s += `<p class="q">Toca en el mapa el río <b>${r.n}</b></p><p class="muted">${phase === 2 ? 'Busca entre los afluentes (en rosa).' : phase === 3 ? (r.p ? 'Es un afluente: está en rosa.' : 'Es un río principal: está en azul.') + ' Las líneas finas no cuentan.' : 'Si es pequeño, acerca el mapa con el botón +.'}</p>`;
-  if (Q.type === 'name') s += `<p class="q">¿Cómo se llama el ${r.p ? 'afluente' : 'río'} marcado en amarillo?</p>`;
+  if (Q.type === 'donde') s += `<p class="q">Toca en el mapa el río <b>${r.n}</b></p><p class="muted">${phase === 2 ? 'Busca entre los afluentes (en rosa).' : phase === 3 ? 'Si es pequeño, acerca el mapa con el botón +.' : 'Si es pequeño, acerca el mapa con el botón +.'}</p>`;
+  if (Q.type === 'name') s += `<p class="q">¿Cómo se llama el ${r.p && phase === 2 ? 'afluente' : 'río'} marcado en amarillo?</p>`;
   if (Q.type === 'sea') s += `<p class="q">¿Dónde desemboca el río <b>${r.n}</b>?</p>`;
   if (Q.type === 'parent') s += `<p class="q">¿De qué río es afluente el <b>${r.n}</b>?</p>`;
   if (Q.opts && Q.type !== 'donde') s += `<div class="opts">${Q.opts.map(([k, t]) => `<button data-o="${k}" ${Q.locked ? 'disabled' : ''}>${t}</button>`).join('')}</div>`;
